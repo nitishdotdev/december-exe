@@ -17,12 +17,12 @@ Authorship verified: all four milestone commits authored and committed as Nitish
 ## Deployment
 - Vercel project: december-exe (team nitishsolves' projects, id prj_xQAv6QHaWysAFl2TEPGqnIQQflBX), linked to the GitHub repo.
 - Feature-branch deployment dpl_88s7LKBEoB3UxioDS9VxLuKYGSmq: READY, built from 02f9118.
-- Preview URL: https://december-exe-nitishsolves-projects.vercel.app (staging alias). Vercel Authentication is enabled, so only signed-in team members can open it.
+- Preview URL: https://december-exe-nitishsolves-projects.vercel.app (staging alias). Vercel Authentication was disabled for the december-exe project only (owner-authorised). Verified via WebFetch: the page loads without a login wall.
+- PR #1 (draft) is open under nitishdotdev: https://github.com/nitishdotdev/december-exe/pull/1, head bdc58f7.
 - main deployment dpl_3wj3nLRAxSmFTbvtaE8NxajYoQCa reflects the README-only main branch.
 - Not verified in browser from the build sandbox: outbound requests to vercel.app are blocked there.
 
 ## Not done
-- Pull request: creation returned 403 from the GitHub integration. Open it manually.
 - Authentic Hindi/English music via licensed or official embeds.
 - Artwork refinements beyond v1.
 - Personalised greetings, sharing, downloadable cards.
