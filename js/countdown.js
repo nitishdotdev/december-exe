@@ -8,7 +8,7 @@ export const MIDNIGHTS = {
     label: "Christmas",
     target: () => new Date(2026, 11, 25, 0, 0, 0, 0),
     title: "Merry Christmas",
-    doneCopy: "It's Christmas. Stay a little longer.",
+    doneCopy: "Merry Christmas from the cabin.",
     eventTitle: "Christmas Mystery · December.exe",
   },
   newyear: {
@@ -24,7 +24,7 @@ export const MIDNIGHTS = {
 // Returns non-negative parts. Never negative, even after the target has passed.
 export function remaining(targetDate, now = Date.now()) {
   const ms = Math.max(0, targetDate.getTime() - now);
-  const s = Math.floor(ms / 1000);
+  const s = Math.ceil(ms / 1000);
   return {
     done: ms === 0,
     days: Math.floor(s / 86400),
@@ -50,6 +50,12 @@ export function icsFor(midnight, url = "") {
   const start = midnight.target();
   const end = new Date(start.getTime() + 15 * 60 * 1000);
   const fmt = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  // Calendar invitations never carry a private greeting fragment or query.
+  let invitation;
+  try {
+    const link = new URL(url);
+    if (["http:", "https:"].includes(link.protocol)) invitation = link.origin + "/#midnights";
+  } catch { /* optional */ }
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -61,7 +67,7 @@ export function icsFor(midnight, url = "") {
     `DTEND:${fmt(end)}`,
     `SUMMARY:${midnight.eventTitle}`,
     "DESCRIPTION:Be here when the clock strikes twelve. No spoilers. Just be here.",
-    ...(url ? [`URL:${url}`] : []),
+    ...(invitation ? [`URL:${invitation}`] : []),
     "BEGIN:VALARM",
     "TRIGGER:-PT5M",
     "ACTION:DISPLAY",
@@ -70,5 +76,19 @@ export function icsFor(midnight, url = "") {
     "END:VEVENT",
     "END:VCALENDAR",
   ];
-  return lines.join("\r\n");
+  // RFC 5545 line folding counts UTF-8 octets, including continuation space.
+  const encoder = new TextEncoder();
+  return lines.map(line => {
+    let bytes = 0, result = "";
+    for (const char of line) {
+      const size = encoder.encode(char).length;
+      if (bytes + size > 75) {
+        result += "\r\n ";
+        bytes = 1;
+      }
+      result += char;
+      bytes += size;
+    }
+    return result;
+  }).join("\r\n") + "\r\n";
 }

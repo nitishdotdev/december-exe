@@ -23,8 +23,9 @@ paintSnowLabel();
 const heroPlay = $("#hero-play");
 const radio = createRadio({
   onChange: (r) => {
-    heroPlay.textContent = r.playing ? "Pause the music" : "Start listening";
+    heroPlay.textContent = r.playing ? "Pause music" : "Start listening";
     heroPlay.setAttribute("aria-pressed", String(r.playing));
+    document.body.classList.toggle("playing",r.playing);
   },
 });
 heroPlay.addEventListener("click", () => radio.toggle());
@@ -58,6 +59,7 @@ function renderCard(c) {
 
   if (r.done !== c.wasDone) {
     c.wasDone = r.done;
+    $$("#parcels span")[cards.indexOf(c)].classList.toggle("opened",r.done);
     c.el.classList.toggle("unlocked", r.done);
     c.count.hidden = r.done;
     if (r.done) {
@@ -78,7 +80,7 @@ function renderCard(c) {
 
 function tickCountdowns() { cards.forEach(renderCard); }
 tickCountdowns();
-setInterval(tickCountdowns, 250);
+setInterval(tickCountdowns, 1000);
 
 function downloadIcs(c) {
   const blob = new Blob([icsFor(c.m, location.href.split("#")[0] + "#midnights")], { type: "text/calendar;charset=utf-8" });
@@ -104,7 +106,7 @@ async function shareInvite(c) {
     return "Invitation link copied.";
   } catch (err) {
     if (err && err.name === "AbortError") return "";
-    return "Couldn't share on this device.";
+    window.prompt("Copy invitation", data.text + " " + data.url); return "";
   }
 }
 
@@ -116,43 +118,10 @@ cards.forEach((c) => {
   });
 });
 
-// ---------- Cabin: a clock that keeps real time, plus small interactions ----------
-const hourHand = $("#hand-h");
-const minuteHand = $("#hand-m");
-function moveClock() {
-  const now = new Date();
-  const h = now.getHours() % 12 + now.getMinutes() / 60;
-  const m = now.getMinutes() + now.getSeconds() / 60;
-  hourHand.setAttribute("transform", `rotate(${h * 30} 490 240)`);
-  minuteHand.setAttribute("transform", `rotate(${m * 6} 490 240)`);
-}
-moveClock();
-setInterval(moveClock, 1000);
-
-const santa = $("#santa");
-function wave() {
-  santa.classList.remove("waving");
-  void santa.getBoundingClientRect(); // restart the animation
-  santa.classList.add("waving");
-  setTimeout(() => santa.classList.remove("waving"), 3000);
-}
-santa.addEventListener("click", wave);
-santa.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wave(); } });
-
-const cat = $(".cat");
-function stretch() {
-  cat.classList.remove("stretch");
-  void cat.getBoundingClientRect();
-  cat.classList.add("stretch");
-}
-cat.addEventListener("click", stretch);
-cat.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stretch(); } });
-cat.addEventListener("animationend", () => cat.classList.remove("stretch"));
-
 // ---------- Keyboard shortcuts (ignored while typing or on focused controls) ----------
 const isInteractive = (el) => el && el.closest && el.closest("button, a, input, select, textarea, [contenteditable]");
 document.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || isInteractive(e.target)) return;
+  if ($("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey || isInteractive(e.target)) return;
   switch (e.key) {
     case " ": e.preventDefault(); radio.toggle(); break;
     case "n": case "N": radio.next(); break;
@@ -162,3 +131,40 @@ document.addEventListener("keydown", (e) => {
     default: break;
   }
 });
+
+window.addEventListener("snowchange", paintSnowLabel);
+$("#motion").onclick = (event) => {
+  const paused = document.body.classList.toggle("paused");
+  event.currentTarget.textContent = paused ? "▶" : "Ⅱ";
+  event.currentTarget.setAttribute("aria-label", paused ? "Resume motion" : "Pause motion");
+};
+$("#dial").onclick = () => radio.toggle();
+let dismiss;
+for (const [id, message] of Object.entries({
+  santa:"One more cup of chai? I saved you the last biscuit.",
+  cat:"Purrrrr… five more minutes.",
+  moon:"Make a wish. The moon will keep it."
+})) {
+  $("#"+id).onclick = () => {
+    clearTimeout(dismiss);
+    $("#secret").textContent = message;
+    dismiss = setTimeout(()=> $("#secret").textContent = "", 3500);
+  };
+}
+function lightCabin() {
+  const state = document.body.dataset;
+  const now = state.preview ? new Date(state.preview) : new Date();
+  const hour = now.getHours();
+  state.light = hour < 6 || hour >= 19 ? "night" : hour < 12 ? "morning" : hour < 16 ? "afternoon" : "evening";
+  const day = now.getDate();
+  $("#clock").style.setProperty("--hour", (hour*30 + now.getMinutes()/2)+"deg");
+  $("#clock").style.setProperty("--minute", now.getMinutes()*6+"deg");
+  const date = now.getFullYear()*100 + now.getMonth()+1;
+  const season = date===202612 && day>=24 ?
+    ({24:"Christmas Eve",25:"Merry Christmas",31:"One last night"}[day] || "A week to remember") :
+    date===202701 && day===1 ? "Welcome to 2027" : date>202612 ? "A winter keepsake" : "The last days of 2026";
+  $("#season-line").textContent = season;
+  $("#local").textContent = now.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) + (state.preview?" · Preview":" · Local");
+}
+lightCabin();
+setInterval(lightCabin,1000);

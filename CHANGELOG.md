@@ -1,5 +1,9 @@
 # Changelog
 
+## Cabin release candidate
+- Illustrated responsive room, local bilingual radio, motion controls, midnight films, Preview Magic and snowflake greeting exports. Added launch artwork and regression tests.
+
+
 ## 0.1.0 — first milestone (feat/december-exe-overlord-release)
 - Added cabin hero scene, winter design tokens and responsive layout.
 - Added persistent global snowfall with levels and reduced-motion handling.

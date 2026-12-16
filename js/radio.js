@@ -1,6 +1,6 @@
 // December Radio: an original, generative winter soundtrack.
 //
-// Every sound is synthesised in the browser with the Web Audio API (pads, bass,
+// The instrumental stations are synthesised in the browser with the Web Audio API (pads, bass,
 // bell arpeggios and an optional fireplace). Nothing is streamed or copied from a
 // commercial recording, so there are no licensing issues. Stations are playlists
 // of generated tracks, each with its own progression and title.
@@ -25,9 +25,9 @@ const CHORDS = {
 // Each progression step: r = semitones above the station's tonic, q = chord quality.
 export const STATIONS = [
   {
-    id: "december-mix",
-    name: "December Mix",
-    blurb: "The default. Warm pads, soft bells and a little nostalgia.",
+    id: "amber",
+    name: "Amber Hours",
+    blurb: "Warm pads, soft bells and a little nostalgia.",
     bpm: 76,
     tonic: 220,
     scale: [0, 2, 4, 7, 9],
@@ -101,6 +101,27 @@ export const STATIONS = [
   },
 ];
 
+// First-party compositions with a music-box choir. No provider requests.
+export const SONGS = [
+  {
+    id: "hi", title: "तारे जागे · Taare Jaage", language: "Hindi", bpm: 84,
+    station: "Desi Christmas", artist: "December.exe", verified: true,
+    provider: "local", source: "audio/hi.mp3",
+    lyrics: ["तारे जागे, रात ढली", "यीशु आए गली गली", "दीप जलें हर ओर", "गाए मन का मोर"],
+  },
+  {
+    id: "en", title: "Snow on the Sill", language: "English", bpm: 76,
+    station: "English Christmas", artist: "December.exe", verified: true,
+    provider: "local", source: "audio/en.mp3",
+    lyrics: ["Snow on the sill tonight", "Stars in the cups of tea", "One little light for you", "One little light for me"],
+  },
+];
+STATIONS.unshift(
+  { id: "mix", name: "December Mix", songs: SONGS },
+  ...SONGS.map(song => ({id: song.id, name: song.station, songs: [song]}))
+);
+const count = st => st.songs?.length ?? st.progressions.length;
+
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const fmt = (s) => {
@@ -133,9 +154,18 @@ export function createRadio({ onChange = () => {} } = {}) {
     status: $("radio-status"),
   };
 
+  const seek = document.createElement("input");
+  seek.type = "range";
+  seek.id = "seek";
+  seek.setAttribute("aria-label", "Seek in song");
+  seek.style.cssText = "width:100%;height:44px;accent-color:var(--amber)";
+  els.progress.after(seek);
+  const lyric = document.createElement("p");
+  lyric.style.cssText = "font:italic 1.35rem/1.6 var(--serif);color:var(--amber)";
+  els.npBlurb.after(lyric);
   const prefs = loadPrefs();
   const state = {
-    station: clamp(Number(prefs.station) || 0, 0, STATIONS.length - 1),
+    station: Math.trunc(clamp(Number(prefs.station) || 0, 0, STATIONS.length - 1)),
     track: 0,
     shuffle: !!prefs.shuffle,
     repeat: !!prefs.repeat,
@@ -315,7 +345,7 @@ export function createRadio({ onChange = () => {} } = {}) {
   // ----- Track handling -----
 
   function nextIndex() {
-    const n = STATIONS[state.station].progressions.length;
+    const n = count(STATIONS[state.station]);
     if (state.shuffle && n > 1) {
       let i;
       do { i = Math.floor(Math.random() * n); } while (i === state.track);
@@ -324,7 +354,58 @@ export function createRadio({ onChange = () => {} } = {}) {
     return (state.track + 1) % n;
   }
 
-  function startTrack(stationIdx, idx, at, fadeSec) {
+  const buffers = new Map();
+  let request = 0, offset = 0;
+  async function loadSong(song, token) {
+    setStatus("Tuning in…");
+    try {
+      if (!buffers.has(song.id)) {
+        const abort = new AbortController();
+        const timeout = setTimeout(() => abort.abort(), 12000);
+        try {
+          const res = await fetch(song.source, {signal: abort.signal});
+          if (!res.ok) throw Error("Song unavailable");
+          buffers.set(song.id, await ctx.decodeAudioData(await res.arrayBuffer()));
+        } finally { clearTimeout(timeout); }
+      }
+      if (token !== request || !state.playing) return;
+      const source = ctx.createBufferSource();
+      source.buffer = buffers.get(song.id);
+      source.connect(master);
+      source.onended = () => {
+        if (token === request && state.playing) {
+          startTrack(state.station, state.repeat ? state.track : nextIndex(), ctx.currentTime, 0);
+        }
+      };
+      source.start(0, offset);
+      track = {source, song, startTime: ctx.currentTime - offset};
+      setStatus("");
+    } catch {
+      if (token !== request) return;
+      startTrack(STATIONS.findIndex(st => st.id === "winter-nights"), 0, ctx.currentTime, .3);
+      setStatus("Song unavailable. Playing original Winter Nights ambience.");
+    }
+  }
+
+  function startTrack(stationIdx, idx, at, fadeSec, position = 0) {
+    const token = ++request;
+    offset = position;
+    if (track?.source) {
+      track.source.stop();
+      track.source.disconnect();
+      track = null;
+    }
+    if (STATIONS[stationIdx].songs) {
+      track?.bus.disconnect();
+      track = null;
+      state.station = stationIdx;
+      state.track = idx;
+      save();
+      updateNowPlaying();
+      if (state.playing) loadSong(STATIONS[stationIdx].songs[idx], token);
+      return;
+    }
+    setStatus("");
     const st = STATIONS[stationIdx];
     if (track) {
       const old = track;
@@ -357,7 +438,7 @@ export function createRadio({ onChange = () => {} } = {}) {
   function tick() {
     if (!ctx || !track || !state.playing) return;
     const now = ctx.currentTime;
-    while (!track.done && track.nextBarTime < now + LOOKAHEAD) {
+    while (!track.song && !track.done && track.nextBarTime < now + LOOKAHEAD) {
       if (track.bar >= TRACK_BARS) {
         // Track finished: hand over to the next one, crossfading at the boundary.
         track.done = true;
@@ -385,9 +466,14 @@ export function createRadio({ onChange = () => {} } = {}) {
 
   function renderProgress() {
     if (!track || !ctx) return;
-    const total = TRACK_BARS * track.barSec;
+    const total = track.source?.buffer.duration ?? TRACK_BARS * track.barSec;
     const elapsed = clamp(ctx.currentTime - track.startTime, 0, total);
     const pct = total ? (elapsed / total) * 100 : 0;
+    if (track.song) {
+      if (!scrubbing) seek.value = pct;
+      const line = track.song.lyrics[Math.floor(elapsed * track.song.bpm / 480) % 4];
+      if (lyric.textContent !== line) lyric.textContent = line;
+    }
     els.bar.style.width = `${pct.toFixed(2)}%`;
     els.progress.setAttribute("aria-valuenow", String(Math.round(pct)));
     els.time.textContent = `${fmt(elapsed)} / ${fmt(total)}`;
@@ -395,14 +481,23 @@ export function createRadio({ onChange = () => {} } = {}) {
 
   function updateNowPlaying() {
     const st = STATIONS[state.station];
-    const title = st.titles[state.track % st.titles.length];
+    const song = st.songs?.[state.track];
+    const title = song?.title ?? st.titles[state.track];
+    seek.hidden = !song;
+    els.progress.hidden = !!song;
+    lyric.hidden = !song;
+    lyric.lang = song?.id ?? "";
     els.npStation.textContent = st.name;
     els.npTitle.textContent = title;
-    els.npBlurb.textContent = st.blurb;
-    const total = TRACK_BARS * (240 / st.bpm);
+    els.npBlurb.textContent = song
+      ? song.artist + " · " + song.language + " original · synthetic choir"
+      : st.blurb;
+    const total = TRACK_BARS * (240 / (song?.bpm ?? st.bpm));
     if (!track) {
       els.bar.style.width = "0%";
-      els.time.textContent = `0:00 / ${fmt(total)}`;
+      els.time.textContent = `${fmt(offset)} / ${fmt(total)}`;
+      seek.value = offset * 100 / total;
+      lyric.textContent = song?.lyrics[Math.floor(offset * song.bpm / 480) % 4] ?? "";
     }
 
     els.play.textContent = state.playing ? "❚❚" : "▶";
@@ -438,7 +533,9 @@ export function createRadio({ onChange = () => {} } = {}) {
       b.setAttribute("aria-pressed", "false");
       b.innerHTML = `<strong></strong><span></span>`;
       b.querySelector("strong").textContent = st.name;
-      b.querySelector("span").textContent = `${st.progressions.length} tracks · ${st.bpm} bpm`;
+      b.querySelector("span").textContent = st.songs
+        ? st.songs.map(song => song.language).join(" × ")
+        : `${st.progressions.length} tracks · ${st.bpm} bpm`;
       b.addEventListener("click", () => setStation(i));
       li.appendChild(b);
       els.stations.appendChild(li);
@@ -448,21 +545,39 @@ export function createRadio({ onChange = () => {} } = {}) {
   // ----- Public API -----
 
   async function play() {
-    if (!ensureCtx()) return;
-    try {
-      if (ctx.state !== "running") await ctx.resume();
-    } catch { /* the next user gesture will retry */ }
-    if (!track) startTrack(state.station, state.track, ctx.currentTime + 0.1, 0.8);
+    if (state.playing || !ensureCtx()) return;
+    const token = ++request;
     state.playing = true;
     ensureTimer();
     setStatus("");
+    try {
+      if (ctx.state !== "running") await ctx.resume();
+    } catch {
+      if (token === request) {
+        state.playing = false;
+        stopTimer();
+        setStatus("Audio blocked. Press play to retry.");
+        updateNowPlaying();
+      }
+      return;
+    }
+    if (token !== request) return;
+    if (!track) startTrack(state.station, state.track, ctx.currentTime + 0.1, 0.8, offset);
     updateNowPlaying();
   }
 
   async function pause() {
     state.playing = false;
+    ++request;
+    if (track?.source) {
+      offset = ctx.currentTime - track.startTime;
+      track.source.stop();
+      track.source.disconnect();
+      track = null;
+    }
+    setStatus("");
     stopTimer();
-    if (ctx && ctx.state === "running") {
+    if (ctx) {
       try { await ctx.suspend(); } catch { /* ignore */ }
     }
     updateNowPlaying();
@@ -472,20 +587,20 @@ export function createRadio({ onChange = () => {} } = {}) {
 
   function next() {
     const idx = nextIndex();
-    if (track && ctx) startTrack(state.station, idx, ctx.currentTime + 0.05, 0.8);
+    if (ctx) startTrack(state.station, idx, ctx.currentTime + 0.05, 0.8);
     else { state.track = idx; save(); updateNowPlaying(); }
   }
 
   function prev() {
-    const n = STATIONS[state.station].progressions.length;
+    const n = count(STATIONS[state.station]);
     const idx = (state.track - 1 + n) % n;
-    if (track && ctx) startTrack(state.station, idx, ctx.currentTime + 0.05, 0.8);
+    if (ctx) startTrack(state.station, idx, ctx.currentTime + 0.05, 0.8);
     else { state.track = idx; save(); updateNowPlaying(); }
   }
 
   function setStation(i) {
     if (i === state.station && track) return;
-    if (track && ctx) startTrack(i, 0, ctx.currentTime + 0.05, 0.8);
+    if (ctx) startTrack(i, 0, ctx.currentTime + 0.05, 0.8);
     else { state.station = i; state.track = 0; save(); updateNowPlaying(); }
   }
 
@@ -499,6 +614,9 @@ export function createRadio({ onChange = () => {} } = {}) {
     updateNowPlaying();
   }
 
+  window.addEventListener("film-volume", ({detail}) => {
+    if (master) master.gain.setTargetAtTime(volGain(state.volume)*detail, ctx.currentTime, .55);
+  });
   function setVolume(v) {
     state.volume = clamp(Math.round(v), 0, 100);
     if (master && ctx) master.gain.setTargetAtTime(volGain(state.volume), ctx.currentTime, 0.05);
@@ -512,6 +630,17 @@ export function createRadio({ onChange = () => {} } = {}) {
     get fire() { return state.fire; },
     get stationName() { return STATIONS[state.station].name; },
   };
+
+  let scrubbing = false;
+  seek.addEventListener("input", () => { scrubbing = true; });
+  seek.addEventListener("change", () => {
+    scrubbing = false;
+    const song = STATIONS[state.station].songs?.[state.track];
+    if (!song) return;
+    offset = TRACK_BARS * 240 / song.bpm * Math.min(.999, seek.value / 100);
+    if (ctx) startTrack(state.station, state.track, ctx.currentTime, 0, offset);
+    else updateNowPlaying();
+  });
 
   // Wire the controls.
   buildStations();

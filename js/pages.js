@@ -8,6 +8,7 @@ if (canvas && button) {
     button.setAttribute("aria-label", `Snowfall level: ${snow.getLevel()}. Change level`);
     button.classList.toggle("on", snow.getLevel() !== "off");
   };
-  button.addEventListener("click", () => { snow.cycle(); paint(); });
+  window.addEventListener("snowchange", paint);
+  button.addEventListener("click", snow.cycle);
   paint();
 }

@@ -23,7 +23,17 @@ export function mountSnow(canvas) {
   let stored = null;
   try { stored = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
   // Reduced-motion visitors start with snow off unless they explicitly pick a level.
-  let level = SNOW_LEVELS.includes(stored) ? stored : (reduceMq.matches ? "off" : "normal");
+  let preference = SNOW_LEVELS.includes(stored) ? stored : null;
+  let preview = null;
+  let level;
+  const lowPower = navigator.connection?.saveData || navigator.hardwareConcurrency <= 2;
+  const frameInterval = 1000 / (lowPower ? 20 : 30);
+  const canPan = window.matchMedia("(hover: hover) and (pointer: fine)");
+  let offset = 0, targetOffset = 0;
+  window.addEventListener("pointermove", e => {
+    if (canPan.matches && !reduceMq.matches && e.pointerType === "mouse")
+      targetOffset = (e.clientX / Math.max(1, w) - 0.5) * 12;
+  }, { passive: true });
 
   let w = 0, h = 0, dpr = 1;
   let flakes = [];
@@ -33,29 +43,30 @@ export function mountSnow(canvas) {
   let gust = 0;
   let gustTimer = rand(6, 12);
   let slowFrames = 0;
-  let autoScale = 1; // reduced automatically on slow devices (not persisted)
+  let autoScale = lowPower ? 0.65 : 1; // reduced automatically on slow devices (not persisted)
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
     w = window.innerWidth;
     h = window.innerHeight;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
+    if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     rebuild();
   }
 
   function rebuild() {
     flakes = [];
-    if (MULT[level] === 0) return;
-    const area = Math.min(1.6, (w * h) / (1280 * 800));
+    if (!ctx || !MULT[level]) return;
+    const area = Math.max(0.3, Math.min(1.6, (w * h) / (1280 * 800)));
     LAYERS.forEach((L, i) => {
       const count = Math.round(L.n * MULT[level] * area * autoScale);
       for (let k = 0; k < count; k++) {
         flakes.push({
           layer: i,
           x: rand(0, w),
-          y: rand(-h, h),
+          y: rand(0, h),
           r: rand(L.rMin, L.rMax),
           v: rand(L.vMin, L.vMax),
           phase: rand(0, Math.PI * 2),
@@ -67,12 +78,15 @@ export function mountSnow(canvas) {
 
   function step(now) {
     raf = requestAnimationFrame(step);
-    const dt = Math.min(0.05, (now - (last || now)) / 1000);
+    const elapsed = now - (last || now);
+    if (last && elapsed < frameInterval - 1) return;
+    const dt = Math.min(0.1, elapsed / 1000);
+    offset += (targetOffset - offset) * Math.min(1, dt * 4);
     last = now;
     t += dt;
 
     // Adaptive quality: if frames run long for a while, thin the snow once.
-    if (dt > 1 / 40) { slowFrames++; } else { slowFrames = Math.max(0, slowFrames - 1); }
+    if (elapsed > frameInterval * 1.65) { slowFrames++; } else { slowFrames = Math.max(0, slowFrames - 1); }
     if (slowFrames > 90 && autoScale > 0.5) { autoScale = 0.5; slowFrames = 0; rebuild(); }
 
     // Wind: a slow base breeze, plus short gusts now and then.
@@ -92,14 +106,14 @@ export function mountSnow(canvas) {
       if (f.x < -8) f.x = w + 8;
       ctx.globalAlpha = L.alpha;
       ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.arc(f.x + offset * L.drift, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
 
   function start() {
-    if (raf || MULT[level] === 0 || reduceMq.matches && !stored) return;
+    if (!ctx || raf || !MULT[level] || document.hidden || document.body.classList.contains("paused")) return;
     last = 0;
     raf = requestAnimationFrame(step);
   }
@@ -109,25 +123,52 @@ export function mountSnow(canvas) {
   }
 
   function apply() {
+    const next = preview ?? preference ?? (reduceMq.matches ? "off" : "normal");
+    if (level === next) return;
+    level = next;
+    document.body.dataset.snow = level;
     rebuild();
-    if (MULT[level] === 0) {
+    if (!MULT[level]) {
       stop();
-      ctx.clearRect(0, 0, w, h);
-    } else if (!document.hidden) {
+      ctx?.clearRect(0, 0, w, h);
+    } else {
       start();
     }
+    window.dispatchEvent(new CustomEvent("snowchange", { detail: level }));
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stop();
+  function syncPlayback() {
+    if (document.hidden || document.body.classList.contains("paused")) stop();
     else start();
+  }
+  document.addEventListener("visibilitychange", syncPlayback);
+  new MutationObserver(syncPlayback).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("resize", resize);
+  reduceMq.addEventListener("change", () => {
+    targetOffset = offset = 0;
+    apply();
   });
-  window.addEventListener("resize", () => { resize(); });
+
+  // Preview changes never overwrite the visitor's preference, even when
+  // the main snow button is used during a snow preview.
+  window.addEventListener("preview-snow", ({ detail }) => {
+    if (detail !== null && !SNOW_LEVELS.includes(detail)) return;
+    preview = detail;
+    apply();
+  });
+  window.addEventListener("storage", e => {
+    if (e.key !== KEY && e.key !== null) return;
+    preference = SNOW_LEVELS.includes(e.newValue) ? e.newValue : null;
+    apply();
+  });
 
   function setLevel(next) {
     if (!SNOW_LEVELS.includes(next)) return;
-    level = next;
-    try { localStorage.setItem(KEY, next); } catch { /* ignore */ }
+    if (preview !== null) preview = next;
+    else {
+      preference = next;
+      try { localStorage.setItem(KEY, next); } catch { /* keep in memory */ }
+    }
     apply();
   }
 

@@ -1,11 +1,7 @@
-# CONTINUATION
+# Release handoff
 
-Start here if picking this up.
+PR #1 is based on e2d2a04e1c77bbf19da40f780db946b4724e4cdc on feat/december-exe-overlord-release. Serve the checkout with python -m http.server 8100 and run the commands in TEST_REPORT.md. Vercel clean URLs map /about and /privacy to the corresponding HTML files. Use their .html equivalents on the Python server.
 
-1. Read PRD.md, then PROGRESS.md.
-2. `git fetch origin && git checkout feat/december-exe-overlord-release` (branch: feat/december-exe-overlord-release).
-3. Set identity locally (see CLAUDE.md) before any commit.
-4. Open a PR manually at https://github.com/nitishdotdev/december-exe/pull/new/feat/december-exe-overlord-release (automated PR creation returned 403).
-5. Priority order: licensed music embeds (P0), artwork refinement (P0), greeting creator (P1), midnight cinematics (P1), Preview Magic (P1), attendance backend (P2).
-6. For each milestone: verify in a headless browser, commit, push, update PROGRESS.md and CHANGELOG.md.
-7. Preview deploys: use Vercel create_deployment with gitSource (org nitishdotdev, repo december-exe, ref branch, sha). Decide with the owner whether to disable Vercel Authentication on previews before sharing.
+Before publishing check the PR SHA, CI and Vercel preview, including local music, both Preview Magic buttons and greeting links. Production should use the existing Vercel project at december-exe-mu.vercel.app. Compare deployed static file hashes to the release tree. Roll back by promoting the previous known good deployment, or revert the merge via PR. The original main has only a README.
+
+Commercial stations require confirmed official availability and provider compliance. Do not describe keepsakes as attendance proof. No database or paid resources required. Vercel bandwidth and request quotas apply, particularly to audio. No traffic capacity guarantee.

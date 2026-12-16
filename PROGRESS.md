@@ -1,5 +1,10 @@
 # PROGRESS
 
+## Cabin release candidate
+
+Continued from e2d2a04 on PR #1. Original music, portrait and landscape art, snow, wishes and both midnight films integrated. See TEST_REPORT.md for current gates. Earlier notes below are historical.
+
+
 Last code commit on feat/december-exe-overlord-release: 02f9118c1600162dcba0b431bb5ad9a245cf5de5
 Authorship verified: all four milestone commits authored and committed as Nitish Kumar Singh.
 
