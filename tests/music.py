@@ -5,6 +5,9 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
     page = browser.new_page()
+    if sys.argv[1].startswith("https://"):
+        from cloud import verified_route
+        verified_route(page, sys.argv[1])
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(sys.argv[1])

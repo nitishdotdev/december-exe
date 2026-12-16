@@ -36,3 +36,4 @@ Authorship verified: all four milestone commits authored and committed as Nitish
 - Server-backed attendance eligibility.
 - About and Privacy pages, self-hosted fonts, routing, social preview metadata.
 - Viral launch assets (not started; no posts published).
+Candidate dbf44e3 passed the Vercel preview suites. Follow-up adjusts small screens and day lighting.

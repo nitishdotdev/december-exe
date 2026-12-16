@@ -349,3 +349,22 @@ kbd {
 @media(max-height:700px) and (min-aspect-ratio:4/5){#clock{display:none}}
 @media(prefers-reduced-motion:reduce){.painting *{animation:none!important}}
 @media(max-width:380px){.toggles{gap:5px}.chip{padding:6px 9px}.transport{gap:8px}.stations{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px) and (max-aspect-ratio:4/5){
+ #hero-play,#wishes{margin:0 2px;padding:10px 8px;font-size:13px}
+ .scene-copy .eyebrow{margin-bottom:6px}
+ .scene-copy{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+ .scene-copy h1,.scene-copy .eyebrow{width:100%}
+ .home .scene h1{margin-bottom:6px}
+}
+.painting:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 26% 43% at 50% 10%,var(--sun,transparent),transparent)}
+[data-light=morning]{--sun:#d8f6ffb0}
+[data-light=afternoon]{--sun:#ffd698aa}
+[data-light=evening]{--sun:#ff872755}
+@media(max-aspect-ratio:4/5){
+ .painting:before{background:radial-gradient(ellipse 28% 19% at 40% 31%,var(--sun,transparent),transparent)}
+}
+@media(min-aspect-ratio:3/2) and (max-height:540px){
+ .home .scene{min-height:510px}
+ .home .scene h1{font-size:min(6vw,56px)}
+ .scene-copy .lede{margin:12px 0}
+}

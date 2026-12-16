@@ -10,3 +10,5 @@
 - Added Christmas and New Year countdowns with .ics export and share.
 - Added December Radio with original synthesised stations and controls.
 - Added keyboard shortcuts, Media Session integration and documentation.
+## Preview refinement after dbf44e3
+- Improved narrow-screen controls and window lighting. Captured lab screenshots and added HTTPS test support.

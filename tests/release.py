@@ -6,6 +6,9 @@ base = sys.argv[1].rstrip('/') + '/'
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     page = browser.new_page(timezone_id='Asia/Kolkata')
+    if sys.argv[1].startswith("https://"):
+        from cloud import verified_route
+        verified_route(page, sys.argv[1])
     page.set_default_timeout(4500)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
