@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Privacy · December.exe</title>
+  <meta name="description" content="Learn how December.exe stores snowfall and radio preferences on your device.">
+  <meta name="theme-color" content="#0B1426">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Privacy · December.exe">
+  <meta property="og:description" content="Learn how December.exe stores snowfall and radio preferences on your device.">
+  <meta property="og:url" content="https://december-exe-mu.vercel.app/privacy">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://december-exe-mu.vercel.app/privacy">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/pages.css">
+</head>
+<body class="support-page">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="December.exe home">December<span>.exe</span></a>
+    <nav aria-label="Pages">
+      <a href="/#midnights">Midnights</a>
+      <a href="/#radio">Radio</a>
+      <a href="/about">About</a>
+      <button type="button" id="snow-toggle" class="chip" aria-label="Snowfall level">Snow</button>
+    </nav>
+  </header>
+  <main id="main" class="doc">
+    <p class="eyebrow">Privacy</p>
+    <h1>Your preferences stay on your device</h1>
+    <p>The current version of December.exe does not ask for an account, name or email address.</p>
+    <h2>What is stored</h2>
+    <p>Your snowfall level is saved in local storage under <code>december:snow</code>. Your radio settings (station, volume, shuffle, repeat and fireplace) are saved under <code>december:radio</code>. The countdowns use your device's clock and do not store preferences.</p>
+    <h2>Sending data</h2>
+    <p>The current site does not transmit radio or snowfall preferences to an application server. Sharing an invitation opens your device's sharing interface or copies a link; any further sharing is your choice.</p>
+    <h2>Hosting</h2>
+    <p>Vercel hosts the site and may process standard request information. Read <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a> for details.</p>
+    <h2>Your choices</h2>
+    <p>You can remove stored preferences by clearing this site's data in your browser settings.</p>
+    <h2>Questions</h2>
+    <p>Contact Nitish Kumar Singh through <a href="https://github.com/nitishdotdev">GitHub</a>.</p>
+    <p><a class="btn" href="/">Back to December.exe</a></p>
+  </main>
+  <footer class="foot">
+    <p>An internet experience by Nitish Kumar Singh.</p>
+    <p class="muted"><a href="/about">About</a> · <a href="/privacy">Privacy</a></p>
+  </footer>
+  <script type="module" src="/js/pages.js"></script>
+</body>
+</html>

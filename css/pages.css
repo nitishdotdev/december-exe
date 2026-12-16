@@ -1,0 +1,13 @@
+/* Supporting pages inherit the original December design tokens. */
+.doc { max-width: 760px; margin: 0 auto; padding: clamp(32px, 6vw, 72px) clamp(18px, 4vw, 48px); overflow-wrap: anywhere; }
+.doc h1 { font-size: clamp(36px, 6vw, 64px); margin-bottom: 24px; }
+.doc h2 { font-size: clamp(22px, 3vw, 26px); margin: 36px 0 10px; }
+.doc p { margin-top: 12px; color: var(--cream); }
+.doc .eyebrow { color: var(--amber); }
+.doc a:not(.btn) { color: var(--amber); }
+.doc .btn { margin-top: 18px; }
+.doc code { font-size: .9em; }
+.support-page .top { flex-wrap: wrap; gap: 12px; }
+.support-page .top nav { flex-wrap: wrap; gap: 8px 16px; }
+.support-page .top nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.support-page .top .chip { min-height: 44px; }
