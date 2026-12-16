@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>December.exe</title>
+  <meta name="description" content="Stay a little longer. Something magical is coming. Two midnights, two surprises, endless snowfall.">
+  <meta name="theme-color" content="#0B1426">
+  <meta property="og:title" content="December.exe">
+  <meta property="og:description" content="Stay a little longer. Something magical is coming.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://december-exe-mu.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://december-exe-mu.vercel.app/assets/og.jpg">
+  <meta property="og:image:alt" content="Santa enjoying chai beside the fire in December.exe">
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="canonical" href="https://december-exe-mu.vercel.app/">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/wishes.css">
+  <link rel="stylesheet" href="css/magic.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"December.exe","url":"https://december-exe-mu.vercel.app/","author":{"@type":"Person","name":"Nitish Kumar Singh"}}</script>
+</head>
+<body class="home">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="December.exe home">December<span>.exe</span></a>
+    <nav aria-label="Sections">
+      <a href="#midnights">Two midnights</a>
+      <a href="#radio">Radio</a>
+      <button type="button" id="snow-toggle" class="chip" >Snow</button>
+    <button id="motion" class="chip" aria-label="Pause motion">Ⅱ</button></nav>
+  </header>
+
+  <main id="main">
+    <section class="scene" id="top" aria-labelledby="hero-title">
+      <div class="painting">
+        <picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.webp"><img fetchpriority="high" src="assets/hearth.webp" alt="Santa sipping chai by the fire, with a sleeping tabby and a snowbound village outside"></picture>
+        <i class="firelight"></i><i class="starlight"></i><i class="vapour"></i>
+        <i id="clock" aria-hidden="true"></i>
+        <button class="spot" id="santa" aria-label="Share Santa’s chai"></button>
+        <button class="spot" id="cat" aria-label="Pet the sleeping cat"></button>
+        <button class="spot" id="moon" aria-label="Wish on the moon"></button>
+        <button class="spot" id="dial" aria-label="Toggle vintage radio"></button>
+        <a class="spot" id="parcels" href="#midnights" aria-label="Discover the two midnight gifts"><span>25 DEC</span><span>01 JAN</span></a>
+      </div>
+      <div class="scene-copy">
+        <p class="eyebrow" id="season-line">The last days of 2026</p>
+        <h1 id="hero-title">December<br><em>Radio</em></h1>
+        <p class="lede">Hindi &amp; English melodies.<br>Endless snowfall.</p>
+        <button class="btn primary" id="hero-play" aria-pressed="false">Start listening</button>
+        <button id="wishes">Send a wish</button>
+      </div>
+      <div class="ledge">
+        <a href="#midnights">Two midnights ↓</a>
+        <button id="magic">✧ Preview Magic</button>
+        <time id="local"></time>
+      </div>
+      <output id="secret"></output>
+    </section>
+
+    <section class="midnights" id="midnights" aria-labelledby="midnights-title">
+      <header class="section-head">
+        <p class="eyebrow">Be here when the clock strikes twelve</p>
+        <h2 id="midnights-title">Two midnights. Two mysteries.</h2>
+        <p class="muted">Be here when the clock strikes midnight on Christmas or New Year's Day. Something special awaits you.</p>
+      </header>
+
+      <div class="midnight-grid">
+        <article class="midnight" data-target="christmas" aria-labelledby="xmas-title">
+          <p class="eyebrow">25 December 2026 · 12:00 AM</p>
+          <h3 id="xmas-title">Christmas Mystery</h3>
+          <div class="count" data-role="count" aria-label="Time until Christmas midnight">
+            <div><span data-unit="days">--</span><small>days</small></div>
+            <div><span data-unit="hours">--</span><small>hours</small></div>
+            <div><span data-unit="minutes">--</span><small>min</small></div>
+            <div><span data-unit="seconds">--</span><small>sec</small></div>
+          </div>
+          <p class="tz" data-role="tz"></p>
+          <p class="status" data-role="status" aria-live="polite"></p>
+          <div class="reveal" data-role="reveal" hidden></div>
+          <div class="actions">
+            <button type="button" class="btn" data-action="ics">Add to calendar</button>
+            <button type="button" class="btn ghost" data-action="share">Share invitation</button>
+          </div>
+        </article>
+
+        <article class="midnight" data-target="newyear" aria-labelledby="ny-title">
+          <p class="eyebrow">1 January 2027 · 12:00 AM</p>
+          <h3 id="ny-title">New Year Mystery</h3>
+          <div class="count" data-role="count" aria-label="Time until New Year midnight">
+            <div><span data-unit="days">--</span><small>days</small></div>
+            <div><span data-unit="hours">--</span><small>hours</small></div>
+            <div><span data-unit="minutes">--</span><small>min</small></div>
+            <div><span data-unit="seconds">--</span><small>sec</small></div>
+          </div>
+          <p class="tz" data-role="tz"></p>
+          <p class="status" data-role="status" aria-live="polite"></p>
+          <div class="reveal" data-role="reveal" hidden></div>
+          <div class="actions">
+            <button type="button" class="btn" data-action="ics">Add to calendar</button>
+            <button type="button" class="btn ghost" data-action="share">Share invitation</button>
+          </div>
+        </article>
+      </div>
+      <p class="fine">Countdowns use the time zone of this device. Whatever you do, don't miss midnight.</p>
+    </section>
+
+    <section class="radio" id="radio" aria-labelledby="radio-title">
+      <header class="section-head">
+        <p class="eyebrow">December Radio</p>
+        <h2 id="radio-title">Something to hum along to</h2>
+      </header>
+
+      <div class="player">
+        <div class="now">
+          <p class="eyebrow" id="np-station">December Mix</p>
+          <p class="np-title" id="np-title" aria-live="polite">Press play</p>
+          <p class="muted" id="np-blurb"></p>
+          <div class="progress" role="progressbar" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="bar" id="progress-bar"></div>
+          </div>
+          <p class="time" id="time">0:00 / 1:00</p>
+        </div>
+
+        <div class="transport">
+          <button type="button" class="icon" id="prev" aria-label="Previous track">&#9664;&#9664;</button>
+          <button type="button" class="icon play" id="play" aria-label="Play">&#9654;</button>
+          <button type="button" class="icon" id="next" aria-label="Next track">&#9654;&#9654;</button>
+        </div>
+
+        <div class="toggles">
+          <button type="button" class="chip" id="shuffle" aria-pressed="false">Shuffle</button>
+          <button type="button" class="chip" id="repeat" aria-pressed="false">Repeat</button>
+          <button type="button" class="chip" id="fire" aria-pressed="true">Fireplace</button>
+          <label class="volume">
+            <span>Volume</span>
+            <input type="range" id="volume" min="0" max="100" value="60" aria-label="Volume">
+          </label>
+        </div>
+
+        <ul class="stations" id="stations" aria-label="Stations"></ul>
+        <p class="radio-status" id="radio-status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>An internet experience by Nitish Kumar Singh.</p>
+    <p class="muted"><a href="/about">About</a> · <a href="/privacy">Privacy</a></p>
+    <p class="muted">Original music and synthetic voices. No accounts. No distractions. Just December.</p>
+    <p class="keys muted">Keys: <kbd>Space</kbd> play · <kbd>N</kbd> next · <kbd>P</kbd> previous · <kbd>F</kbd> fireplace · <kbd>S</kbd> snow</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/wishes.js"></script>
+  <script type="module" src="js/magic.js"></script>
+</body>
+</html>

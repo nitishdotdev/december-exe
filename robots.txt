@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://december-exe-mu.vercel.app/sitemap.xml

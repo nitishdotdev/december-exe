@@ -1,0 +1,55 @@
+#wish-studio {
+  width:min(94vw,540px); max-height:90vh; max-height:90dvh;
+  padding:clamp(14px,4vw,30px); background:#102a2e; color:#fff2d8;
+  border:1px solid #b68a55; border-radius:18px;
+  font: 16px/1.45 system-ui,sans-serif; overscroll-behavior:contain;
+}
+#wish-studio::backdrop {background:#030e1bbe}
+#wish-close {float:right;font-size:24px;padding:2px 14px}
+#wish-title {font: bold 31px/1.15 Georgia,serif; margin:0 50px 16px 0; outline:none}
+#wish-studio p {font-size:14px;margin:12px 0;color:#eadcc3}
+#wish-studio form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#wish-studio :is(select,input,textarea) {
+  width:100%;min-height:44px;display:block;margin-top:4px;border:1px solid #cead7e;
+  border-radius:8px;padding:7px;background:#fff3dc;color:#142e32;font:16px/1.4 system-ui,sans-serif
+}
+#wish-studio form :is(label:last-of-type,p,button) {grid-column:1/-1;margin:0}
+#wish-studio figure {margin:auto;max-width: min(100%,48vh);white-space:pre-wrap;overflow-wrap:anywhere}
+#wish-studio canvas {display:block;width:100%;height:auto}
+#wish-studio .wish-actions {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#wish-studio [hidden] {display:none}
+#wish-studio .btn {min-height:44px}
+#unwrap {display:block;margin:2em auto;min-height:100px;border-radius:8px;box-shadow:0 0 44px #f2c78042}
+@media (prefers-reduced-motion:no-preference) {
+  #wish-studio figure {animation:unfold .72s ease-out}
+  #unwrap {animation:unfold .5s ease-out}
+}
+@keyframes unfold {from {transform:perspective(700px) rotateX(-60deg) scale(.62);opacity:.1}}
+@media (max-width:360px) {#wish-studio form {grid-template-columns:minmax(0,1fr)}}
+#wish-studio #unwrap {
+  position:relative; margin:125px auto 28px; width:min(95%,230px);min-height:104px;
+  border:1px solid #e9c283;color:#fff3dc;background:#912e31;
+  border-radius:3px;isolation:isolate;text-shadow:0 1px 3px #240b0c
+}
+#unwrap::before,#unwrap::after {content:"";position:absolute;pointer-events:none}
+#unwrap.christmas::before {
+  inset:-54px -7px auto;height:50px;
+  background:linear-gradient(to right,#aa3839 44%,#ecc382 44% 56%,#aa3839 56%);
+  border:1px solid #efbe74;box-shadow:0 7px 10px #23080844;transform-origin:right
+}
+#unwrap.christmas::after {
+  content:"∞";color:#f8d689;bottom:calc(100% + 23px);left:0;right:0;font:110px/.9 Georgia,serif
+}
+#wish-studio #unwrap.newyear {background:#14364a;border-color:#f9d893}
+#unwrap.newyear::before {
+  inset:-52px -1px auto;height:52px;background:#f0c58d;clip-path:polygon(0 100%,50% 0,100% 100%);
+}
+#unwrap.newyear::after {
+  inset:-54px 7% auto;height:54px;background:repeating-linear-gradient(#fdf2d9 0 11px,#d8b996 11px 12px);
+  border:6px solid #fdf2d9;box-sizing:border-box
+}
+@media (prefers-reduced-motion:no-preference) {
+  #unwrap::before,#unwrap::after {transition:transform .28s}
+  #unwrap:is(:focus-visible,:hover).christmas::before {transform:rotate(4deg)}
+  #unwrap:is(:focus-visible,:hover)::after {transform:translateY(-10px)}
+}
