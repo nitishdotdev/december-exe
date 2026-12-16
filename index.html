@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>December.exe</title>
+  <meta name="description" content="Stay a little longer. Something magical is coming. Two midnights, two surprises, endless snowfall.">
+  <meta name="theme-color" content="#0B1426">
+  <meta property="og:title" content="December.exe">
+  <meta property="og:description" content="Stay a little longer. Something magical is coming.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E%E2%9D%84%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="December.exe home">December<span>.exe</span></a>
+    <nav aria-label="Sections">
+      <a href="#midnights">Midnights</a>
+      <a href="#radio">Radio</a>
+      <button type="button" id="snow-toggle" class="chip" aria-label="Snowfall level">Snow</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="scene" id="top" aria-labelledby="hero-title">
+      <div class="scene-copy">
+        <p class="eyebrow">The last days of 2026</p>
+        <h1 id="hero-title">December.exe</h1>
+        <p class="lede">Stay a little longer.<br>Something magical is coming.</p>
+        <p class="muted">Make yourself comfortable.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="hero-play" aria-pressed="false">Start listening</button>
+          <a class="btn" href="#midnights">Two midnights</a>
+        </div>
+      </div>
+
+      <div class="cabin-wrap">
+        <svg id="cabin" class="cabin" viewBox="0 0 800 520" role="img" aria-labelledby="cabin-title cabin-desc">
+          <title id="cabin-title">A winter cabin</title>
+          <desc id="cabin-desc">Santa rocks in a chair by the fireplace. A tree glows beside two locked gifts, and a cat sleeps on the rug.</desc>
+          <defs>
+            <radialGradient id="fireGlow" cx="50%" cy="60%" r="60%">
+              <stop offset="0" stop-color="#E6B66E" stop-opacity=".85"/>
+              <stop offset="1" stop-color="#E6B66E" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="moonGlow">
+              <stop offset="0" stop-color="#F4F0E8" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#F4F0E8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="nightWindow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0B1426"/>
+              <stop offset="1" stop-color="#1d3a52"/>
+            </linearGradient>
+            <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F4F0E8"/>
+              <stop offset="1" stop-color="#d9cdb5"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Sky ornaments -->
+          <circle cx="650" cy="86" r="70" fill="url(#moonGlow)"/>
+          <circle cx="650" cy="86" r="26" fill="#F4F0E8" opacity=".92"/>
+          <g class="stars" fill="#F4F0E8">
+            <circle cx="90" cy="60" r="1.6" class="tw"/>
+            <circle cx="180" cy="36" r="1.2" class="tw d2"/>
+            <circle cx="300" cy="70" r="1.4" class="tw d3"/>
+            <circle cx="420" cy="30" r="1.1" class="tw"/>
+            <circle cx="520" cy="60" r="1.5" class="tw d2"/>
+            <circle cx="740" cy="170" r="1.3" class="tw d3"/>
+            <circle cx="60" cy="150" r="1.2" class="tw d2"/>
+          </g>
+          <line class="shoot" x1="0" y1="0" x2="90" y2="30" stroke="#F4F0E8" stroke-width="1.6" stroke-linecap="round"/>
+
+          <!-- Ground -->
+          <path d="M0 448 Q170 418 360 436 T800 430 V520 H0Z" fill="url(#snowGround)" opacity=".94"/>
+
+          <!-- Cabin body -->
+          <rect x="110" y="200" width="430" height="236" fill="#4a3427"/>
+          <g stroke="#3a281e" stroke-width="2" opacity=".7">
+            <line x1="110" y1="226" x2="540" y2="226"/>
+            <line x1="110" y1="252" x2="540" y2="252"/>
+            <line x1="110" y1="278" x2="540" y2="278"/>
+            <line x1="110" y1="304" x2="540" y2="304"/>
+            <line x1="110" y1="330" x2="540" y2="330"/>
+            <line x1="110" y1="356" x2="540" y2="356"/>
+            <line x1="110" y1="382" x2="540" y2="382"/>
+            <line x1="110" y1="408" x2="540" y2="408"/>
+          </g>
+          <!-- Roof and snow cap -->
+          <polygon points="88,206 325,96 562,206" fill="#1f3a30"/>
+          <polygon points="325,96 562,206 540,206 325,108" fill="#17302a"/>
+          <path d="M96 204 L325 102 L554 204 L540 198 L325 110 L110 198Z" fill="#F4F0E8" opacity=".92"/>
+
+          <!-- Window with village -->
+          <rect x="166" y="236" width="118" height="100" rx="4" fill="url(#nightWindow)" stroke="#2a1c15" stroke-width="6"/>
+          <rect x="176" y="300" width="22" height="36" fill="#21352d"/>
+          <rect x="203" y="284" width="26" height="52" fill="#21352d"/>
+          <rect x="236" y="306" width="20" height="30" fill="#21352d"/>
+          <rect x="260" y="296" width="18" height="40" fill="#21352d"/>
+          <rect x="184" y="310" width="5" height="6" fill="#E6B66E"/>
+          <rect x="212" y="296" width="5" height="6" fill="#E6B66E"/>
+          <rect x="240" y="318" width="5" height="6" fill="#E6B66E" class="tw"/>
+          <rect x="264" y="308" width="5" height="6" fill="#E6B66E"/>
+          <polygon points="170,300 186,272 202,300" fill="#17302a"/>
+          <polygon points="248,320 262,300 276,320" fill="#17302a"/>
+          <line x1="225" y1="236" x2="225" y2="336" stroke="#2a1c15" stroke-width="4"/>
+          <line x1="166" y1="286" x2="284" y2="286" stroke="#2a1c15" stroke-width="4"/>
+
+          <!-- Fireplace -->
+          <rect x="332" y="304" width="132" height="12" rx="2" fill="#5a4536"/>
+          <rect x="344" y="322" width="108" height="112" fill="#2b1e18"/>
+          <rect x="356" y="360" width="84" height="74" fill="#120b08"/>
+          <ellipse cx="398" cy="420" rx="72" ry="48" fill="url(#fireGlow)" class="glow"/>
+          <path class="flame" d="M398 362 C384 384 378 398 384 414 C388 426 410 426 414 412 C418 396 408 384 398 362Z" fill="#E6B66E"/>
+          <path class="flame f2" d="M376 420 C366 404 372 392 382 384 C384 398 390 404 392 420 C386 430 378 428 376 420Z" fill="#B94846"/>
+          <path class="flame f3" d="M416 420 C424 404 420 394 412 386 C410 400 404 406 402 420 C408 430 414 428 416 420Z" fill="#B94846"/>
+          <!-- Stocking on the mantel -->
+          <path d="M360 296 L360 264 L376 264 L376 288 Q384 300 370 304Z" fill="#B94846"/>
+          <rect x="358" y="262" width="20" height="5" rx="2" fill="#F4F0E8"/>
+          <!-- Chai cup on the mantel -->
+          <g class="steam" fill="none" stroke="#F4F0E8" stroke-width="2" stroke-linecap="round" opacity=".7">
+            <path d="M448 278 q-6 -10 0 -18 q6 -8 0 -16"/>
+            <path d="M458 280 q-6 -10 0 -18 q6 -8 0 -16" class="s2"/>
+          </g>
+          <path d="M438 298 L462 298 Q460 292 450 292 L442 292 Q438 292 438 298Z" fill="#EADCC3"/>
+          <rect x="436" y="298" width="28" height="4" rx="2" fill="#EADCC3"/>
+
+          <!-- Santa in a rocking chair -->
+          <g class="rock" id="santa" role="button" tabindex="0" aria-label="Santa. Click to wave.">
+            <path d="M190 430 Q196 418 222 418 L282 418 Q308 418 312 430" fill="none" stroke="#2a1c15" stroke-width="6" stroke-linecap="round"/>
+            <path d="M210 400 L210 330 Q212 316 226 318 L296 318 Q306 320 306 334 L306 400Z" fill="#6b3f2a"/>
+            <ellipse cx="258" cy="372" rx="40" ry="48" fill="#B94846"/>
+            <rect x="222" y="386" width="72" height="8" fill="#2a1c15"/>
+            <rect x="252" y="384" width="12" height="12" fill="#E6B66E"/>
+            <g class="arm-wrap">
+              <g class="arm">
+                <path d="M286 352 Q306 348 312 332" fill="none" stroke="#B94846" stroke-width="16" stroke-linecap="round"/>
+                <circle cx="314" cy="326" r="8" fill="#F1C9A5"/>
+              </g>
+            </g>
+            <path d="M226 352 Q222 380 236 390" fill="none" stroke="#B94846" stroke-width="16" stroke-linecap="round"/>
+            <circle cx="258" cy="306" r="24" fill="#F1C9A5"/>
+            <path d="M234 300 Q240 260 262 262 Q286 262 282 300 Z" fill="#B94846"/>
+            <circle cx="282" cy="262" r="7" fill="#F4F0E8"/>
+            <rect x="232" y="290" width="52" height="8" rx="4" fill="#F4F0E8"/>
+            <ellipse cx="258" cy="324" rx="20" ry="16" fill="#F4F0E8"/>
+            <circle cx="250" cy="302" r="2.4" fill="#2a1c15"/>
+            <circle cx="266" cy="302" r="2.4" fill="#2a1c15"/>
+            <path d="M248 318 Q258 324 268 318" fill="none" stroke="#B94846" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+          </g>
+
+          <!-- Wall clock and December calendar -->
+          <circle cx="490" cy="240" r="22" fill="#EADCC3" stroke="#2a1c15" stroke-width="4"/>
+          <line id="hand-h" x1="490" y1="240" x2="490" y2="226" stroke="#2a1c15" stroke-width="3" stroke-linecap="round"/>
+          <line id="hand-m" x1="490" y1="240" x2="490" y2="222" stroke="#2a1c15" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="490" cy="240" r="2" fill="#B94846"/>
+          <rect x="470" y="290" width="52" height="60" rx="3" fill="#F4F0E8"/>
+          <rect x="470" y="290" width="52" height="14" fill="#B94846"/>
+          <text x="496" y="302" font-size="9" text-anchor="middle" fill="#F4F0E8" font-family="Georgia, serif">DEC</text>
+          <text x="496" y="338" font-size="24" text-anchor="middle" fill="#17362D" font-family="Georgia, serif">25</text>
+
+          <!-- Christmas tree -->
+          <rect x="612" y="368" width="18" height="40" fill="#4a3427"/>
+          <polygon points="620,176 580,262 660,262" fill="#17362D"/>
+          <polygon points="620,220 570,320 670,320" fill="#17362D"/>
+          <polygon points="620,262 556,372 684,372" fill="#1d4236"/>
+          <polygon points="620,166 610,182 630,182" fill="#E6B66E" class="star"/>
+          <g fill="#E6B66E">
+            <circle cx="604" cy="224" r="3" class="bulb"/>
+            <circle cx="638" cy="236" r="3" class="bulb b2"/>
+            <circle cx="614" cy="270" r="3" class="bulb b3"/>
+            <circle cx="586" cy="302" r="3" class="bulb b2"/>
+            <circle cx="650" cy="300" r="3" class="bulb"/>
+            <circle cx="620" cy="330" r="3" class="bulb b3"/>
+            <circle cx="578" cy="352" r="3" class="bulb"/>
+            <circle cx="664" cy="350" r="3" class="bulb b2"/>
+            <circle cx="630" cy="290" r="3" class="bulb b3" fill="#B94846"/>
+          </g>
+          <!-- Gifts under the tree -->
+          <rect x="544" y="392" width="46" height="36" fill="#B94846"/>
+          <rect x="565" y="392" width="4" height="36" fill="#E6B66E"/>
+          <rect x="598" y="404" width="40" height="24" fill="#17362D"/>
+          <rect x="616" y="404" width="4" height="24" fill="#E6B66E"/>
+          <rect x="644" y="396" width="34" height="32" fill="#E6B66E"/>
+          <rect x="659" y="396" width="4" height="32" fill="#B94846"/>
+
+          <!-- Sleeping cat on the rug -->
+          <g class="cat" role="button" tabindex="0" aria-label="Sleeping cat. Click to stretch.">
+            <ellipse cx="448" cy="446" rx="36" ry="14" fill="#2a2420"/>
+            <g class="breathe">
+              <ellipse cx="420" cy="440" rx="22" ry="12" fill="#2a2420"/>
+            </g>
+            <circle cx="400" cy="434" r="10" fill="#2a2420"/>
+            <polygon points="394,426 396,416 402,424" fill="#2a2420"/>
+            <polygon points="402,424 408,416 410,426" fill="#2a2420"/>
+            <path d="M386 436 q-4 2 -2 5" fill="none" stroke="#2a2420" stroke-width="2"/>
+            <path d="M440 440 q24 -10 34 4" fill="none" stroke="#2a2420" stroke-width="5" stroke-linecap="round"/>
+          </g>
+
+          <!-- Two locked gifts -->
+          <a href="#midnights" aria-label="Christmas mystery gift, locked until 12 AM on 25 December">
+            <g class="locked">
+              <rect x="112" y="420" width="54" height="40" rx="3" fill="#B94846"/>
+              <rect x="136" y="420" width="6" height="40" fill="#E6B66E"/>
+              <rect x="124" y="406" width="30" height="18" rx="9" fill="none" stroke="#E6B66E" stroke-width="4"/>
+              <rect x="128" y="432" width="14" height="10" rx="2" fill="#E6B66E"/>
+            </g>
+          </a>
+          <a href="#midnights" aria-label="New Year mystery gift, locked until 12 AM on 1 January 2027">
+            <g class="locked">
+              <rect x="176" y="430" width="42" height="30" rx="3" fill="#17362D" stroke="#E6B66E" stroke-width="2"/>
+              <rect x="195" y="430" width="5" height="30" fill="#E6B66E"/>
+              <rect x="186" y="418" width="24" height="16" rx="8" fill="none" stroke="#E6B66E" stroke-width="3"/>
+            </g>
+          </a>
+        </svg>
+      </div>
+    </section>
+
+    <section class="midnights" id="midnights" aria-labelledby="midnights-title">
+      <header class="section-head">
+        <p class="eyebrow">Be here when the clock strikes twelve</p>
+        <h2 id="midnights-title">Two midnights. Two surprises.</h2>
+        <p class="muted">No spoilers. Just be here.</p>
+      </header>
+
+      <div class="midnight-grid">
+        <article class="midnight" data-target="christmas" aria-labelledby="xmas-title">
+          <p class="eyebrow">25 December 2026 · 12:00 AM</p>
+          <h3 id="xmas-title">Christmas Mystery</h3>
+          <div class="count" data-role="count" aria-label="Time until Christmas midnight">
+            <div><span data-unit="days">--</span><small>days</small></div>
+            <div><span data-unit="hours">--</span><small>hours</small></div>
+            <div><span data-unit="minutes">--</span><small>min</small></div>
+            <div><span data-unit="seconds">--</span><small>sec</small></div>
+          </div>
+          <p class="tz" data-role="tz"></p>
+          <p class="status" data-role="status" aria-live="polite"></p>
+          <div class="reveal" data-role="reveal" hidden></div>
+          <div class="actions">
+            <button type="button" class="btn" data-action="ics">Add to calendar</button>
+            <button type="button" class="btn ghost" data-action="share">Share invitation</button>
+          </div>
+        </article>
+
+        <article class="midnight" data-target="newyear" aria-labelledby="ny-title">
+          <p class="eyebrow">1 January 2027 · 12:00 AM</p>
+          <h3 id="ny-title">New Year Mystery</h3>
+          <div class="count" data-role="count" aria-label="Time until New Year midnight">
+            <div><span data-unit="days">--</span><small>days</small></div>
+            <div><span data-unit="hours">--</span><small>hours</small></div>
+            <div><span data-unit="minutes">--</span><small>min</small></div>
+            <div><span data-unit="seconds">--</span><small>sec</small></div>
+          </div>
+          <p class="tz" data-role="tz"></p>
+          <p class="status" data-role="status" aria-live="polite"></p>
+          <div class="reveal" data-role="reveal" hidden></div>
+          <div class="actions">
+            <button type="button" class="btn" data-action="ics">Add to calendar</button>
+            <button type="button" class="btn ghost" data-action="share">Share invitation</button>
+          </div>
+        </article>
+      </div>
+      <p class="fine">Countdowns use the time zone of this device. Whatever you do, don't miss midnight.</p>
+    </section>
+
+    <section class="radio" id="radio" aria-labelledby="radio-title">
+      <header class="section-head">
+        <p class="eyebrow">December Radio</p>
+        <h2 id="radio-title">Something to hum along to</h2>
+      </header>
+
+      <div class="player">
+        <div class="now">
+          <p class="eyebrow" id="np-station">December Mix</p>
+          <p class="np-title" id="np-title" aria-live="polite">Press play</p>
+          <p class="muted" id="np-blurb"></p>
+          <div class="progress" role="progressbar" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="bar" id="progress-bar"></div>
+          </div>
+          <p class="time" id="time">0:00 / 1:00</p>
+        </div>
+
+        <div class="transport">
+          <button type="button" class="icon" id="prev" aria-label="Previous track">&#9664;&#9664;</button>
+          <button type="button" class="icon play" id="play" aria-label="Play">&#9654;</button>
+          <button type="button" class="icon" id="next" aria-label="Next track">&#9654;&#9654;</button>
+        </div>
+
+        <div class="toggles">
+          <button type="button" class="chip" id="shuffle" aria-pressed="false">Shuffle</button>
+          <button type="button" class="chip" id="repeat" aria-pressed="false">Repeat</button>
+          <button type="button" class="chip" id="fire" aria-pressed="true">Fireplace</button>
+          <label class="volume">
+            <span>Volume</span>
+            <input type="range" id="volume" min="0" max="100" value="60" aria-label="Volume">
+          </label>
+        </div>
+
+        <ul class="stations" id="stations" aria-label="Stations"></ul>
+        <p class="radio-status" id="radio-status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>An internet experience by Nitish Kumar Singh.</p>
+    <p class="muted">Music is original, generated in your browser. No accounts. No distractions. Just December.</p>
+    <p class="keys muted">Keys: <kbd>Space</kbd> play · <kbd>N</kbd> next · <kbd>P</kbd> previous · <kbd>F</kbd> fireplace · <kbd>S</kbd> snow</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
